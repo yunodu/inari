@@ -44,6 +44,7 @@ read_globals = {
     "DynamicCam",
     "DynamicCamDB",
     "ExBoss",
+    "Henge",
     "LibStub",
     "sArena",
 

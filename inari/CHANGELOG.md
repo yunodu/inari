@@ -1,3 +1,10 @@
+## inari 1.13
+
+### Changes
+
+- **Henge.** If you install Henge, inari's standalone graphics preset addon, it takes over graphics presets: the Graphic Settings section in Extras becomes an "Open Henge" button, `/inari graphics` and `/inari fps` are passed on to Henge, and inari's on-screen swap button stays hidden. Henge imports the presets you saved in inari. Without Henge nothing changes.
+- **Party frame positions.** inari now keeps track of where your party frames are. Nothing to set up, and nothing about the frames changes.
+
 ## inari 1.12
 
 ### New

@@ -38,6 +38,11 @@ local function Print(msg)
     ns.Print(msg)
 end
 
+-- Henge is the standalone graphics preset addon; when it is installed inari hands graphics over to it.
+local function HengeLoaded()
+    return type(Henge) == "table" and type(Henge.Command) == "function" and type(Henge.Open) == "function"
+end
+
 -- Built-ins first, then the user's own presets in the order they were saved.
 local function GetPresets()
     ns.EnsureDB()
@@ -85,7 +90,7 @@ end
 
 local function RefreshButton()
     ns.EnsureDB()
-    if InariDB.graphicsButton ~= true then
+    if InariDB.graphicsButton ~= true or HengeLoaded() then
         if swapButton then swapButton:Hide() end
         return
     end
@@ -257,6 +262,15 @@ local function PrintPresets()
 end
 
 local function HandleCommand(arg)
+    if HengeLoaded() then
+        if tostring(arg or ""):lower():match("^%s*button") then
+            Print("Henge looks after graphics presets now and has no on-screen button")
+        else
+            Henge.Command(arg)
+        end
+        return
+    end
+
     arg = tostring(arg or ""):match("^%s*(.-)%s*$")
     local word, rest = arg:match("^(%S*)%s*(.-)$")
     word = string.lower(word)
@@ -299,6 +313,11 @@ ns.DeleteGraphicsPreset = DeletePreset
 ns.SetGraphicsButtonShown = SetButtonShown
 ns.RefreshGraphicsButton = RefreshButton
 ns.HandleGraphicsCommand = HandleCommand
+ns.HengeLoaded = HengeLoaded
+
+function ns.OpenHenge()
+    Henge.Open()
+end
 
 -- fn runs whenever the preset list or the active preset changes.
 function ns.OnGraphicsPresetsChanged(fn)

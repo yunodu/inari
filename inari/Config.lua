@@ -251,71 +251,23 @@ local function BuildAppearance(frame, ui)
     return page
 end
 
-local function BuildExtras(frame, ui)
-    local page = ui:CreatePage(frame.content, "Extras", "Extra live UI options while you play.")
-
-    local combat = page:AddSection("Combat")
-    local idleToggle = combat:AddToggle("Fade frames while idle", InariDB.fadeIdlePlayerAndCooldowns == true, function(_, checked)
-        InariDB.fadeIdlePlayerAndCooldowns = checked
-        ns.ScheduleIdleFadeUpdate(0)
-        local message = checked and "idle fade enabled" or "idle fade disabled"
-        page:SetMuted(message)
-        Print(message)
-    end)
-    local nameplateToggle = combat:AddToggle("Force friendly player nameplates off", InariDB.disableFriendlyPlayerNameplates == true, function(_, checked)
-        InariDB.disableFriendlyPlayerNameplates = checked
-        local message
-        if checked then
-            ns.ApplyFriendlyPlayerNameplatePreference()
-            message = "friendly player nameplates forced off"
-        else
-            message = "friendly player nameplate override disabled"
-        end
-        page:SetMuted(message)
-        Print(message)
-    end)
-    local arrowsToggle = combat:AddToggle("inari target arrows", InariDB.targetArrows == true, function(_, checked)
-        InariDB.targetArrows = checked
-        if ns.RefreshTargetArrows then ns.RefreshTargetArrows() end
-        local message = checked and "target arrows enabled" or "target arrows disabled"
-        page:SetMuted(message)
-        Print(message)
-    end)
-    local arrowsSizeRow = combat:AddStepperRow("Arrow size", InariDB.targetArrowSize or 30, 12, 80, 1, function(_, value)
-        InariDB.targetArrowSize = value
-        if ns.RefreshTargetArrows then ns.RefreshTargetArrows() end
-        local message = "target arrow size set to " .. tostring(value)
-        page:SetMuted(message)
-        Print(message)
-    end)
-    local pagingToggle = combat:AddToggle("Disable form/stealth action bar paging", InariDB.disableEllesmereActionBarPaging == true, function(_, checked)
-        InariDB.disableEllesmereActionBarPaging = checked
-        local applied = ns.ApplyEllesmereActionBarPagingOverride()
-        ns.ScheduleApply()
-        local message = checked and "form/stealth action bar paging disabled" or "form/stealth action bar paging enabled"
-        if InCombatLockdown and InCombatLockdown() then
-            message = message .. "; will apply after combat"
-        elseif not applied then
-            message = message .. "; will apply when action bars load"
-        end
-        page:SetMuted(message)
-        Print(message)
-    end)
-
-    local chat = page:AddSection("Chat")
-    local chatControl = chat:AddSegmented({
-        { label = "Buttons Left", value = "left", width = 170 },
-        { label = "Buttons Right", value = "right", width = 170 },
-    }, InariDB.forceChatSidebarRight and "right" or "left", function(_, side)
-        InariDB.forceChatSidebarRight = side == "right"
-        ns.ApplyChatSettings()
-        ns.ScheduleApply()
-        local message = side == "right" and "chat buttons set to right" or "chat buttons set to left"
-        page:SetMuted(message)
-        Print(message)
-    end)
-
+-- Returns the function that refreshes the section. Henge takes over graphics presets when it is installed.
+local function BuildGraphicsSection(page, ui)
     local graphics = page:AddSection("Graphic Settings")
+    if ns.HengeLoaded() then
+        graphics:AddText("Henge is installed and looks after your graphics presets.", 12, "muted", 28)
+        graphics:AddButtonRow({
+            {
+                label = "Open Henge",
+                width = 170,
+                onClick = function()
+                    ns.OpenHenge()
+                end,
+            },
+        })
+        return function() end
+    end
+
     graphics:AddText("Presets apply immediately and overwrite the matching client CVars. Swap from a macro with /inari graphics next or /inari graphics <name>.", 12, "muted", 44)
     local gfxCurrentRow = graphics:AddInfoRow("Current", "—")
     local gfxButtonToggle = graphics:AddToggle("Show on-screen swap button", InariDB.graphicsButton == true, function(_, checked)
@@ -397,6 +349,75 @@ local function BuildExtras(frame, ui)
         graphics:SetHeight(-graphics.cursorY)
         page:UpdateLayout()
     end
+
+    return RefreshGraphics
+end
+
+local function BuildExtras(frame, ui)
+    local page = ui:CreatePage(frame.content, "Extras", "Extra live UI options while you play.")
+
+    local combat = page:AddSection("Combat")
+    local idleToggle = combat:AddToggle("Fade frames while idle", InariDB.fadeIdlePlayerAndCooldowns == true, function(_, checked)
+        InariDB.fadeIdlePlayerAndCooldowns = checked
+        ns.ScheduleIdleFadeUpdate(0)
+        local message = checked and "idle fade enabled" or "idle fade disabled"
+        page:SetMuted(message)
+        Print(message)
+    end)
+    local nameplateToggle = combat:AddToggle("Force friendly player nameplates off", InariDB.disableFriendlyPlayerNameplates == true, function(_, checked)
+        InariDB.disableFriendlyPlayerNameplates = checked
+        local message
+        if checked then
+            ns.ApplyFriendlyPlayerNameplatePreference()
+            message = "friendly player nameplates forced off"
+        else
+            message = "friendly player nameplate override disabled"
+        end
+        page:SetMuted(message)
+        Print(message)
+    end)
+    local arrowsToggle = combat:AddToggle("inari target arrows", InariDB.targetArrows == true, function(_, checked)
+        InariDB.targetArrows = checked
+        if ns.RefreshTargetArrows then ns.RefreshTargetArrows() end
+        local message = checked and "target arrows enabled" or "target arrows disabled"
+        page:SetMuted(message)
+        Print(message)
+    end)
+    local arrowsSizeRow = combat:AddStepperRow("Arrow size", InariDB.targetArrowSize or 30, 12, 80, 1, function(_, value)
+        InariDB.targetArrowSize = value
+        if ns.RefreshTargetArrows then ns.RefreshTargetArrows() end
+        local message = "target arrow size set to " .. tostring(value)
+        page:SetMuted(message)
+        Print(message)
+    end)
+    local pagingToggle = combat:AddToggle("Disable form/stealth action bar paging", InariDB.disableEllesmereActionBarPaging == true, function(_, checked)
+        InariDB.disableEllesmereActionBarPaging = checked
+        local applied = ns.ApplyEllesmereActionBarPagingOverride()
+        ns.ScheduleApply()
+        local message = checked and "form/stealth action bar paging disabled" or "form/stealth action bar paging enabled"
+        if InCombatLockdown and InCombatLockdown() then
+            message = message .. "; will apply after combat"
+        elseif not applied then
+            message = message .. "; will apply when action bars load"
+        end
+        page:SetMuted(message)
+        Print(message)
+    end)
+
+    local chat = page:AddSection("Chat")
+    local chatControl = chat:AddSegmented({
+        { label = "Buttons Left", value = "left", width = 170 },
+        { label = "Buttons Right", value = "right", width = 170 },
+    }, InariDB.forceChatSidebarRight and "right" or "left", function(_, side)
+        InariDB.forceChatSidebarRight = side == "right"
+        ns.ApplyChatSettings()
+        ns.ScheduleApply()
+        local message = side == "right" and "chat buttons set to right" or "chat buttons set to left"
+        page:SetMuted(message)
+        Print(message)
+    end)
+
+    local RefreshGraphics = BuildGraphicsSection(page, ui)
 
     ns.EnsureDB()
     local portraits = InariDB.portraits
@@ -822,14 +843,15 @@ local function BuildOverview(frame, ui)
         local disablePaging = InariDB.disableEllesmereActionBarPaging == true
         local portraitsOn = InariDB.portraits and InariDB.portraits.enabled == true
         local arrowsOn = InariDB.targetArrows == true
-        local graphicsPreset = ns.GetCurrentGraphicsPreset()
+        local hengeLoaded = ns.HengeLoaded()
+        local graphicsPreset = not hengeLoaded and ns.GetCurrentGraphicsPreset() or nil
         extrasCard:SetStatusLines({
             { text = "Idle Fade " .. (idleFade and "on" or "off"), on = idleFade },
             { text = "Disable friendly nameplates " .. (disableNameplates and "on" or "off"), on = disableNameplates },
             { text = "Target arrows " .. (arrowsOn and "on" or "off"), on = arrowsOn },
             { text = "Disable action bar paging " .. (disablePaging and "on" or "off"), on = disablePaging },
             { text = "Portraits " .. (portraitsOn and "on" or "off"), on = portraitsOn },
-            { text = "Graphics: " .. (graphicsPreset and graphicsPreset.label or "custom"), on = graphicsPreset ~= nil },
+            { text = "Graphics: " .. (hengeLoaded and "Henge" or graphicsPreset and graphicsPreset.label or "custom"), on = hengeLoaded or graphicsPreset ~= nil },
         })
         extrasCard:SetAttention(ns.BlinkiiPortraitsPresent and ns.BlinkiiPortraitsPresent() or false)
         extrasCard:SetAction(nil)
