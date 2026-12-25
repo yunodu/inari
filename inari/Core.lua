@@ -154,6 +154,8 @@ local CONST = {
     -- 16:9 EllesmereUI layout is disabled until a new export exists. To re-enable: restore
     -- InariProfiles.ellesmereui16 in ProfileStrings.lua and set this to true.
     LAYOUT_16_ENABLED = false,
+    -- WoW Forever uses one EllesmereUI profile for every monitor instead of one per aspect.
+    FOREVER_PROFILE = "inariforever",
     idleFadeAlpha = 0.07,
     idleFadeInterval = 0.35,
     profilePromptVersion = 1,
@@ -674,6 +676,8 @@ local function NormalizeLayoutAspect(value)
         return "21"
     end
     if value == "16" or value == "16:9" or value == "16x9" or value == "standard" then
+        -- The WoW Forever layout covers both aspects, so "16" picks the same profile there.
+        if ns.IS_FOREVER then return "21" end
         return CONST.LAYOUT_16_ENABLED and "16" or nil
     end
     return nil
@@ -682,6 +686,7 @@ end
 local IsLegacy16Layout
 
 local function GetLayoutAspect()
+    if ns.IS_FOREVER then return "21" end
     if not CONST.LAYOUT_16_ENABLED then return IsLegacy16Layout() and "16" or "21" end
     EnsureDB()
     return InariDB.layoutAspect == "21" and "21" or "16"
@@ -689,6 +694,9 @@ end
 
 -- Segmented-control options for the layout pickers; 16:9 is left out while it is disabled.
 local function GetLayoutAspectOptions(width, height)
+    if ns.IS_FOREVER then
+        return { { label = "Forever", value = "21", width = width, height = height } }
+    end
     local options = {}
     if CONST.LAYOUT_16_ENABLED or IsLegacy16Layout() then
         options[#options + 1] = { label = "16:9", value = "16", width = width, height = height }
@@ -698,7 +706,7 @@ local function GetLayoutAspectOptions(width, height)
 end
 
 local function GetLayoutAspectUsage()
-    return CONST.LAYOUT_16_ENABLED and "16|21" or "21"
+    return (ns.IS_FOREVER or CONST.LAYOUT_16_ENABLED) and "16|21" or "21"
 end
 
 local function SetLayoutAspect(value)
@@ -710,17 +718,19 @@ local function SetLayoutAspect(value)
 end
 
 local function GetLayoutAspectLabel(aspect)
+    if ns.IS_FOREVER then return "WoW Forever" end
     aspect = aspect or GetLayoutAspect()
     return aspect == "21" and "21:9" or "16:9"
 end
 
 local function GetEllesmereLayoutProfileName(aspect)
+    if ns.IS_FOREVER then return CONST.FOREVER_PROFILE end
     aspect = aspect or GetLayoutAspect()
     return aspect == "21" and "inari21:9" or "inari16:9"
 end
 
 local function IsInariEllesmereProfile(name)
-    return name == "inari" or name == "inari16:9" or name == "inari21:9"
+    return name == "inari" or name == "inari16:9" or name == "inari21:9" or name == CONST.FOREVER_PROFILE
 end
 
 local function EllesmereProfileExists(profileName)
@@ -732,7 +742,7 @@ end
 -- While 16:9 is disabled, players already on an installed inari16:9 profile stay on it:
 -- they keep that layout and are not offered the 21:9-only EllesmereUI update.
 IsLegacy16Layout = function()
-    if CONST.LAYOUT_16_ENABLED then return false end
+    if ns.IS_FOREVER or CONST.LAYOUT_16_ENABLED then return false end
     EnsureDB()
     return InariDB.layoutAspect == "16" and EllesmereProfileExists("inari16:9")
 end

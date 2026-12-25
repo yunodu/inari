@@ -43,7 +43,7 @@ No WowUp? Grab [inari.zip](https://github.com/yunodu/inari/releases/latest/downl
 
 ## What it does
 
-- **Layouts** — Bundled EllesmereUI profiles for 16:9 and 21:9. The installer imports both; switch later with `/inari layout 16` or `/inari layout 21`.
+- **Layouts** — Bundled EllesmereUI profiles for 16:9 and 21:9. The installer imports both; switch later with `/inari layout 16` or `/inari layout 21`. WoW Forever has a single profile, `inariforever`, for both.
 - **Portraits** — Player and target portraits are built in. Blinkii's Portraits is not required.
 - **Appearance** — Dark or class coloring, health opacity, class-background tint, chat button side, and drop shadows on unit frames, resource bars, and the cooldown manager.
 - **Profiles** — Imports for BigWigs (including boss options and an inari countdown voice), EXBoss, sArena Reloaded, Baganator, DynamicCam, and Cooldown Manager.

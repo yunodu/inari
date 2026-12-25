@@ -99,7 +99,9 @@ function ns.BuildInstallerPage(configFrame, ui)
         },
         {
             title = "EllesmereUI",
-            copy = "Imports both inari EllesmereUI profiles (inari16:9 and inari21:9), then activates the layout you picked. Unit frame patches still apply after this step.",
+            copy = ns.IS_FOREVER
+                and "Imports the inariforever EllesmereUI profile, made for both 16:9 and 21:9, and turns off EllesmereUI's Cooldown Manager. Unit frame patches still apply after this step."
+                or "Imports both inari EllesmereUI profiles (inari16:9 and inari21:9), then activates the layout you picked. Unit frame patches still apply after this step.",
             action = "IMPORT ELLESMEREUI",
             addon = "EllesmereUI",
             skippable = true,
@@ -187,7 +189,10 @@ function ns.BuildInstallerPage(configFrame, ui)
     welcome.header:SetPoint("TOPLEFT", 0, 0)
     welcome.header:SetPoint("RIGHT", 0, 0)
 
-    welcome.description = ui:CreateText(welcome, "Imports inari profiles into supported addons. Missing addons are skipped. Pick 16:9 or 21:9 for EllesmereUI; both profiles are imported so you can switch later. Appearance is applied after import.", 12, "muted", "semibold")
+    local layoutCopy = ns.IS_FOREVER
+        and "One EllesmereUI profile covers both 16:9 and 21:9."
+        or "Pick 16:9 or 21:9 for EllesmereUI; both profiles are imported so you can switch later."
+    welcome.description = ui:CreateText(welcome, "Imports inari profiles into supported addons. Missing addons are skipped. " .. layoutCopy .. " Appearance is applied after import.", 12, "muted", "semibold")
     welcome.description:SetPoint("TOPLEFT", welcome.header, "BOTTOMLEFT", 0, -8)
     welcome.description:SetPoint("RIGHT", 0, 0)
     welcome.description:SetWordWrap(true)

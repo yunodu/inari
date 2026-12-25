@@ -1,3 +1,14 @@
+## inari 1.14
+
+### Updated profiles
+
+- **WoW Forever:** new EllesmereUI layout, `inariforever`, that works on both 16:9 and 21:9 monitors. You'll get an update prompt to import it. Your old inari layout stays in EllesmereUI and your spec assignments move to the new one. Retail keeps its current layouts.
+
+### Changes
+
+- **WoW Forever:** the new layout doesn't use EllesmereUI's Cooldown Manager, so importing it turns that module off. You can turn it back on in EllesmereUI. inari's Cooldown Manager layouts for each Forever class are still there.
+- **WoW Forever:** there is no 16:9 / 21:9 choice anymore, in the installer or on the Layout page. One profile covers both.
+
 ## inari 1.13
 
 ### Changes

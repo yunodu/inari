@@ -726,7 +726,10 @@ local function ReimportEllesmereLayout(host, aspect, forceImport)
 end
 
 local function BuildLayout(frame, ui)
-    local page = ui:CreatePage(frame.content, "Layout", "Switches the EllesmereUI profile between inari16:9 and inari21:9. Reimport only if you need a fresh copy of the bundled layout.")
+    local description = ns.IS_FOREVER
+        and "WoW Forever uses one EllesmereUI profile, inariforever, for both 16:9 and 21:9. Reimport only if you need a fresh copy of the bundled layout. Reimporting turns off EllesmereUI's Cooldown Manager."
+        or "Switches the EllesmereUI profile between inari16:9 and inari21:9. Reimport only if you need a fresh copy of the bundled layout."
+    local page = ui:CreatePage(frame.content, "Layout", description)
 
     local monitor = page:AddSection("Monitor")
     local currentRow = monitor:AddInfoRow("Current", "—")

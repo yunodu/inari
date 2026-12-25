@@ -16,8 +16,8 @@ local GetEllesmereLayoutProfileName = ns.GetEllesmereLayoutProfileName
 local ImportInariCooldownLayouts
 local HasInariCooldownLayouts
 
--- Regular Ellesmere exports merge onto the active profile. Leave an inari16:9
--- / inari21:9 profile before importing the other layout, or the two mix.
+-- Regular Ellesmere exports merge onto the active profile. Leave any other inari
+-- profile before importing a layout, or the two mix.
 local function SwitchAwayFromOtherInariEllesmereProfile(profileName)
     local active = GetActiveEllesmereProfile and GetActiveEllesmereProfile()
     if not active or active == profileName then return end
@@ -160,14 +160,22 @@ local function RestoreEllesmereSpecAssignments(profileName, specs)
     end
 end
 
+-- The WoW Forever layout is built without EllesmereUI's Cooldown Manager. An import does
+-- not change which modules are on, so turn it off here; it takes effect on the next reload.
+-- Only runs on import, so a player who turns the module back on keeps it.
+local function DisableForeverCooldownModule()
+    if not ns.IS_FOREVER then return end
+    if C_AddOns and type(C_AddOns.DisableAddOn) == "function" then
+        pcall(C_AddOns.DisableAddOn, "EllesmereUICooldownManager")
+    end
+end
+
 local function GetEllesmereUIImportString(aspect)
     local profiles = InariProfiles
     if type(profiles) ~= "table" then return nil end
+    if ns.IS_FOREVER then return profiles.ellesmereuiForever end
     aspect = aspect or (ns.GetLayoutAspect and ns.GetLayoutAspect()) or "16"
     if aspect == "21" then
-        if ns.IS_FOREVER and profiles.ellesmereuiForever21 then
-            return profiles.ellesmereuiForever21
-        end
         return profiles.ellesmereui21 or profiles.ellesmereui
     end
     return profiles.ellesmereui16 or profiles.ellesmereui
@@ -199,6 +207,7 @@ local function ImportEllesmereUIProfile(aspect, opts)
         if not activated then
             return false, tostring(activateErr or "EllesmereUI profile was imported but not activated")
         end
+        DisableForeverCooldownModule()
         return true, "EllesmereUI " .. label .. " profile imported as " .. profileName
     end
 
@@ -270,6 +279,8 @@ local function ImportBothEllesmereUIProfiles(activateAspect)
         ns.SetLayoutAspect(activateAspect)
         activateAspect = ns.GetLayoutAspect() or activateAspect
     end
+    -- One profile covers every monitor on WoW Forever.
+    if ns.IS_FOREVER then return ImportEllesmereUIProfile(activateAspect) end
     -- Only 21:9 ships while the 16:9 layout is disabled (CONST.LAYOUT_16_ENABLED).
     -- Players already on inari16:9 keep that profile instead of failing on the missing string.
     if not CONST.LAYOUT_16_ENABLED then
