@@ -1,3 +1,9 @@
+## inari 1.15
+
+### Changes
+
+- inari is now marked as compatible with retail 12.1.5 and 12.1.7, so the game no longer lists it as out of date there. Nothing else changed since 1.14.
+
 ## inari 1.14
 
 ### Updated profiles
